@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Japan Customer Visit — 행사 운영 대시보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#f4f5f8;--card:#fff;--text:#172033;--muted:#687387;--line:#e5e9f2;
+  --blue:#0b57d0;--blue-bg:#eef4ff;--blue-text:#0b57d0;
+  --green:#11875d;--green-bg:#e8f5ef;--green-text:#11875d;
+  --amber:#b26a00;--amber-bg:#fff4e5;--amber-text:#b26a00;
+  --red:#b3261e;--red-bg:#fdecea;--red-text:#b3261e;
+  --purple:#534AB7;--purple-bg:#EEEDFE;
+  --teal:#0F6E56;--teal-bg:#E1F5EE;
+  --radius:12px;--radius-sm:8px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#111318;--card:#1e2128;--text:#e3e5ea;--muted:#8a94a6;--line:#2e333d;
+    --blue:#7aabff;--blue-bg:#0d2444;--blue-text:#7aabff;
+    --green:#5ecea3;--green-bg:#063325;--green-text:#5ecea3;
+    --amber:#f0b94a;--amber-bg:#2d1f00;--amber-text:#f0b94a;
+    --red:#f28b82;--red-bg:#3b0e0c;--red-text:#f28b82;
+    --purple:#AFA9EC;--purple-bg:#26215C;
+    --teal:#5DCAA5;--teal-bg:#04342C;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+a{text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
+/* ── App shell ── */
+.app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:90px}
+
+/* ── Top bar ── */
+.topbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 16px 10px}
+@media(prefers-color-scheme:dark){.topbar{background:rgba(30,33,40,.95)}}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.topbar h1{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.topbar-sub{font-size:11px;color:var(--muted)}
+.badge-live{display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);color:var(--green-text);font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px}
+.badge-live .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── Mode toggle ── */
+.mode-toggle{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
+.mtab{padding:5px 13px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted);border:none;background:transparent;transition:all .15s;display:flex;align-items:center;gap:4px}
+.mtab.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* ── Tabs ── */
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:10px 12px;font-size:12px;font-weight:600;color:var(--muted);border:none;background:transparent;border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:5px;transition:color .15s,border-color .15s}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* ── Body / pages ── */
+.body{padding:10px 13px}
+.pg{display:none}
+.pg.on{display:block}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:9px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+
+/* ── KPI grid ── */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px}
+.kpi-num{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.kpi-label{font-size:11px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:4px}
+
+/* ── Stats row ── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:11px;text-align:center}
+.stat-num{font-size:20px;font-weight:800}
+.stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ── Progress bar ── */
+.prog-wrap{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.prog-fill{height:100%;background:var(--green);border-radius:3px;transition:width .4s}
+
+/* ── Pills ── */
+.pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.pill-blue{background:var(--blue-bg);color:var(--blue-text)}
+.pill-green{background:var(--green-bg);color:var(--green-text)}
+.pill-amber{background:var(--amber-bg);color:var(--amber-text)}
+.pill-red{background:var(--red-bg);color:var(--red-text)}
+.pill-gray{background:var(--line);color:var(--muted)}
+
+/* ── Row items ── */
+.row-item{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);gap:8px}
+.row-item:first-of-type{border-top:none}
+.row-label{font-size:13px;color:var(--muted)}
+.row-val{font-size:13px;text-align:right;line-height:1.5}
+
+/* ── Alert ── */
+.alert-banner{border-left:4px solid var(--amber);background:var(--amber-bg);padding:10px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:9px;font-size:12px;color:var(--amber-text);line-height:1.55}
+
+/* ── Section head ── */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 7px}
+.section-label{font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:5px}
+.add-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;background:var(--blue-bg);color:var(--blue-text);border:1px solid var(--blue-bg);border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer}
+.add-btn:hover{background:var(--blue);color:#fff}
+
+/* ── Time slot strip ── */
+.tline-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:3px;margin-bottom:10px}
+.tline-strip::-webkit-scrollbar{display:none}
+.tslot{flex:0 0 auto;padding:5px 10px;border:1px solid var(--line);border-radius:99px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;background:var(--card);color:var(--muted);transition:all .12s}
+.tslot.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* ── Todo item ── */
+.todo-item{border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px;margin-bottom:6px;background:var(--card);transition:border-color .15s,opacity .2s}
+.todo-item:hover{border-color:var(--blue-text)}
+.todo-item.done{opacity:.55}
+.todo-item.done .todo-title{text-decoration:line-through;color:var(--muted)}
+.todo-head{display:flex;align-items:flex-start;gap:10px}
+.chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);background:transparent;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.chk:hover{border-color:var(--green)}
+.chk.checked{background:var(--green);border-color:var(--green)}
+.chk.checked::after{content:"✓";font-size:12px;color:#fff;font-weight:800}
+.todo-content{flex:1;min-width:0}
+.todo-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.35}
+.todo-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+.owner-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--line);color:var(--muted);font-weight:600}
+.av{width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:800}
+.todo-note{font-size:11px;color:var(--muted);margin-top:5px;padding:4px 8px;background:var(--bg);border-radius:6px;line-height:1.45}
+.todo-actions{display:flex;gap:5px;flex-shrink:0}
+.icon-btn{width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px;transition:all .12s}
+.icon-btn:hover{background:var(--line);color:var(--text)}
+.icon-btn.del:hover{background:var(--red-bg);color:var(--red-text);border-color:var(--red-bg)}
+.time-block{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:3px;font-weight:600}
+
+/* ── Status dot ── */
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.sd-g{background:#22c55e}
+.sd-a{background:#f59e0b}
+.sd-r{background:#ef4444}
+.sd-x{background:var(--muted)}
+
+/* ── Situation cards ── */
+.sit-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sit-card{background:var(--line);border:1px solid var(--line);border-radius:var(--radius);padding:11px;cursor:pointer;transition:all .15s}
+.sit-card:hover{border-color:var(--blue);background:var(--blue-bg)}
+.sit-icon{font-size:20px;color:var(--muted);margin-bottom:5px}
+.sit-card:hover .sit-icon{color:var(--blue-text)}
+.sit-label{font-size:13px;font-weight:700;color:var(--text)}
+.sit-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ── Search ── */
+.search-wrap{position:relative;margin-bottom:9px}
+.si{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted)}
+.srinput{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--line);border-radius:var(--radius);font-size:13px;background:var(--card);color:var(--text);outline:none}
+.srinput:focus{border-color:var(--blue)}
+
+/* ── Timeline (schedule) ── */
+.tl{padding-left:14px;border-left:2px solid var(--line);margin-left:6px}
+.tl-item{position:relative;padding:0 0 13px 14px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid var(--card)}
+.tl-time{font-size:11px;font-weight:800;color:var(--blue)}
+.tl-title{font-size:13px;font-weight:600;margin-top:1px}
+.tl-meta{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* ── Contacts ── */
+.contact-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px;margin-bottom:6px;display:flex;align-items:center;gap:11px}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.contact-info{flex:1;min-width:0}
+.contact-name{font-size:13px;font-weight:700}
+.contact-role{font-size:11px;color:var(--muted);margin-top:2px}
+.contact-phone{font-size:12px;color:var(--blue-text);white-space:nowrap;flex-shrink:0;font-weight:700}
+
+/* ── Bus cards ── */
+.bus-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:9px}
+.bus-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bus-num{font-size:18px;font-weight:800}
+.pax-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.pax{font-size:11px;background:var(--line);border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--muted)}
+
+/* ── Chat ── */
+.chatbox{height:360px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:8px;scrollbar-width:thin}
+.msg{max-width:88%;padding:10px 13px;border-radius:var(--radius);font-size:13px;line-height:1.5;white-space:pre-wrap;margin-bottom:6px}
+.msg-me{margin-left:auto;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg-bot{margin-right:auto;background:var(--card);border:1px solid var(--line);color:var(--text);border-bottom-left-radius:4px}
+.quick-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:9px;scrollbar-width:none;padding-bottom:2px}
+.quick-row::-webkit-scrollbar{display:none}
+.qbtn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 11px;font-size:12px;font-weight:600;color:var(--text);cursor:pointer}
+.qbtn:hover{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-text)}
+.chat-bar{display:flex;gap:7px}
+.chat-in{flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:var(--radius);font-size:13px;background:var(--card);color:var(--text);outline:none}
+.chat-in:focus{border-color:var(--blue)}
+.send-btn{padding:0 15px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius);font-size:14px;cursor:pointer}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:460px;padding:18px 16px;max-height:82vh;overflow-y:auto}
+.modal h2{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.form-group{margin-bottom:12px}
+.form-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
+.form-input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:13px;background:var(--card);color:var(--text);outline:none}
+.form-input:focus{border-color:var(--blue)}
+.form-select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:13px;background:var(--card);color:var(--text);outline:none;appearance:none}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.submit-btn{width:100%;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;margin-top:6px}
+.submit-btn:hover{opacity:.9}
+.close-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px}
+
+/* ── Bottom nav ── */
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(460px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:7px 4px 10px;z-index:10}
+.nav{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:5px 2px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:color .15s}
+.nav i{font-size:20px}
+.nav.on{color:var(--blue);background:var(--blue-bg)}
+
+/* ── Empty state ── */
+.empty{padding:28px 0;text-align:center;color:var(--muted);font-size:13px}
+.empty i{font-size:28px;display:block;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>일본 고객 방문 행사 <span style="color:var(--muted);font-weight:400">대시보드</span></h1>
+        <div class="topbar-sub">이든앤엘리스 행사 일정표 기준 · 핸드폰 우선 연락 · Demo v2</div>
+      </div>
+      <span class="badge-live"><span class="dot"></span>운영중</span>
+    </div>
+    <div class="mode-toggle">
+      <button class="mtab on" data-mode="admin" id="mt-admin"><i class="ti ti-settings"></i> 관리자</button>
+      <button class="mtab" data-mode="staff" id="mt-staff"><i class="ti ti-user-check"></i> 담당자</button>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabs">
+    <button class="tab on" data-pg="home"><i class="ti ti-home"></i> 홈</button>
+    <button class="tab" data-pg="todo"><i class="ti ti-checkbox"></i> 할 일</button>
+    <button class="tab" data-pg="schedule"><i class="ti ti-calendar"></i> 일정</button>
+    <button class="tab" data-pg="contacts"><i class="ti ti-users"></i> 연락망</button>
+    <button class="tab" data-pg="vehicles"><i class="ti ti-bus"></i> 차량</button>
+    <button class="tab" data-pg="chat"><i class="ti ti-message-circle"></i> 챗봇</button>
+  </div>
+
+  <div class="body">
+
+    <!-- ═══ HOME ═══ -->
+    <div class="pg on" id="pg-home">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-num" id="kpi-done">—</div><div class="kpi-label"><i class="ti ti-checkbox"></i> 완료/전체</div></div>
+        <div class="kpi"><div class="kpi-num" id="kpi-urgent" style="color:var(--red)">—</div><div class="kpi-label"><i class="ti ti-alert-triangle"></i> 긴급 미완료</div></div>
+        <div class="kpi"><div class="kpi-num">76자3787</div><div class="kpi-label"><i class="ti ti-bus"></i> 미디어 버스</div></div>
+        <div class="kpi"><div class="kpi-num">78아8255</div><div class="kpi-label"><i class="ti ti-bus"></i> 고객/딜러 버스</div></div>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" id="home-prog" style="width:0%"></div></div>
+
+      <div class="alert-banner" id="home-alert" style="display:none">
+        <i class="ti ti-alert-circle"></i> <strong>긴급 미완료 항목이 있습니다.</strong> 할 일 탭에서 확인하세요.
+      </div>
+
+      <div class="card">
+        <div class="card-title">운영 총괄</div>
+        <div class="row-item"><span class="row-label">대행사 총괄</span><span class="row-val">곽승호 실장<br><a href="tel:010-9281-9068" style="color:var(--blue-text);font-size:12px">010-9281-9068</a></span></div>
+        <div class="row-item"><span class="row-label">기아 총괄</span><span class="row-val">황제 책임<br><a href="tel:010-9882-7009" style="color:var(--blue-text);font-size:12px">010-9882-7009</a></span></div>
+        <div class="row-item"><span class="row-label">긴급 연락</span><span class="row-val"><span class="pill pill-blue">핸드폰 우선</span></span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">오늘 할 일 현황</div>
+        <div id="home-today"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">상황별 즉시 대응</div>
+        <div class="sit-grid" id="sit-grid">
+          <div class="sit-card" data-q="항공편이 연착됐어 어떻게 해?"><div class="sit-icon"><i class="ti ti-plane"></i></div><div class="sit-label">항공편 지연</div><div class="sit-sub">총괄 → 이동 → 식사</div></div>
+          <div class="sit-card" data-q="고객이 갑자기 불참한다고 해"><div class="sit-icon"><i class="ti ti-user-minus"></i></div><div class="sit-label">고객 불참</div><div class="sit-sub">총괄 → 차량 → 식사</div></div>
+          <div class="sit-card" data-q="차량이 아직 도착하지 않았어"><div class="sit-icon"><i class="ti ti-clock-exclamation"></i></div><div class="sit-label">차량 지연</div><div class="sit-sub">차량 → 총괄 순</div></div>
+          <div class="sit-card" data-q="시승차 준비가 안 됐어"><div class="sit-icon"><i class="ti ti-car"></i></div><div class="sit-label">시승차 문제</div><div class="sit-sub">차량담당 → 현장</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TODO ═══ -->
+    <div class="pg" id="pg-todo">
+      <div class="stat-row" id="stat-row"></div>
+      <div class="prog-wrap"><div class="prog-fill" id="todo-prog" style="width:0%"></div></div>
+
+      <div class="alert-banner" id="todo-alert" style="display:none">
+        <i class="ti ti-alert-circle"></i> <strong>긴급 미완료 항목이 있습니다.</strong>
+      </div>
+
+      <!-- Day sub-tabs -->
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="tslot on" data-daytab="all" id="dt-all">전체</button>
+        <button class="tslot" data-daytab="624" id="dt-624">6/24</button>
+        <button class="tslot" data-daytab="625" id="dt-625">6/25</button>
+        <button class="tslot" data-daytab="626" id="dt-626">6/26</button>
+        <button class="tslot" data-daytab="issue" id="dt-issue" style="margin-left:auto;color:var(--red-text);border-color:var(--red-bg);background:var(--red-bg)">긴급</button>
+      </div>
+
+      <!-- Time slot strip -->
+      <div class="tline-strip" id="todo-slots"></div>
+
+      <div class="section-head">
+        <span class="section-label" id="todo-section-label"><i class="ti ti-list-check"></i> 전체 할 일</span>
+        <button class="add-btn" id="add-todo-btn"><i class="ti ti-plus"></i> 추가</button>
+      </div>
+      <div id="todo-list"></div>
+    </div>
+
+    <!-- ═══ SCHEDULE ═══ -->
+    <div class="pg" id="pg-schedule">
+      <div class="search-wrap">
+        <i class="ti ti-search si"></i>
+        <input class="srinput" id="sch-search" placeholder="6/24, 미디어, PXC, 김포 등으로 검색">
+      </div>
+      <div id="sch-list"></div>
+    </div>
+
+    <!-- ═══ CONTACTS ═══ -->
+    <div class="pg" id="pg-contacts">
+      <div class="search-wrap">
+        <i class="ti ti-search si"></i>
+        <input class="srinput" id="ct-search" placeholder="이름, 역할, 회사 등으로 검색">
+      </div>
+      <div id="ct-list"></div>
+    </div>
+
+    <!-- ═══ VEHICLES ═══ -->
+    <div class="pg" id="pg-vehicles">
+      <div class="bus-card">
+        <div class="bus-header">
+          <i class="ti ti-bus" style="font-size:24px;color:var(--blue-text)"></i>
+          <div><div class="bus-num">76자3787</div><div style="font-size:11px;color:var(--muted)">미디어 고객 버스</div></div>
+          <span class="pill pill-blue" style="margin-left:auto">18명</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">JCOTY 기자단 + 유튜버</div>
+        <div class="pax-list" id="pax76"></div>
+        <div style="margin-top:8px;font-size:11px;color:var(--amber-text)"><i class="ti ti-alert-circle"></i> 기사 핸드폰 미입력</div>
+      </div>
+      <div class="bus-card">
+        <div class="bus-header">
+          <i class="ti ti-bus" style="font-size:24px;color:var(--green-text)"></i>
+          <div><div class="bus-num">78아8255</div><div style="font-size:11px;color:var(--muted)">고객/딜러 버스</div></div>
+          <span class="pill pill-green" style="margin-left:auto">21명</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">야마토운수·딜러 등</div>
+        <div class="pax-list" id="pax78"></div>
+        <div style="margin-top:8px;font-size:11px;color:var(--amber-text)"><i class="ti ti-alert-circle"></i> 기사 핸드폰 미입력</div>
+      </div>
+    </div>
+
+    <!-- ═══ CHAT ═══ -->
+    <div class="pg" id="pg-chat">
+      <div class="quick-row" id="qrow"></div>
+      <div class="chatbox" id="chatbox"></div>
+      <div class="chat-bar">
+        <input class="chat-in" id="chat-in" placeholder="예: 차량이 늦어져 / Shinichi 이동편">
+        <button class="send-btn" id="send-btn"><i class="ti ti-send"></i></button>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /app -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom">
+  <div class="nav on" data-pg="home"><i class="ti ti-home"></i>홈</div>
+  <div class="nav" data-pg="todo"><i class="ti ti-checkbox"></i>할 일</div>
+  <div class="nav" data-pg="schedule"><i class="ti ti-calendar"></i>일정</div>
+  <div class="nav" data-pg="contacts"><i class="ti ti-users"></i>연락망</div>
+  <div class="nav" data-pg="chat"><i class="ti ti-message-circle"></i>챗봇</div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2><span id="modal-title-text">할 일 추가</span>
+      <button class="close-btn" id="modal-close"><i class="ti ti-x"></i></button>
+    </h2>
+    <input type="hidden" id="edit-id">
+    <div class="form-group">
+      <label class="form-label">업무 내용 *</label>
+      <input class="form-input" id="f-title" placeholder="예: 미디어 버스 76자3787 승차 확인">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">날짜 *</label>
+        <select class="form-select" id="f-day">
+          <option value="624">6/24 (수)</option>
+          <option value="625">6/25 (목)</option>
+          <option value="626">6/26 (금)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">시간대 *</label>
+        <input class="form-input" id="f-time" placeholder="08:00">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">담당자</label>
+        <select class="form-select" id="f-owner">
+          <option value="">미배정</option>
+          <option value="곽승호">곽승호 실장</option>
+          <option value="황제">황제 책임</option>
+          <option value="김기순">김기순 팀장</option>
+          <option value="채동">채동 책임</option>
+          <option value="도쿠나가">도쿠나가 매니저</option>
+          <option value="사와다">사와다 지점장</option>
+          <option value="최석훈">최석훈 책임</option>
+          <option value="김철승">김철승 책임</option>
+          <option value="윤상영">윤상영 책임</option>
+          <option value="전체">전체 공통</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">우선순위</label>
+        <select class="form-select" id="f-pri">
+          <option value="일반">일반</option>
+          <option value="중요">중요</option>
+          <option value="긴급">긴급</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">관련 그룹</label>
+      <select class="form-select" id="f-group">
+        <option value="전체">전체</option>
+        <option value="미디어">미디어</option>
+        <option value="고객/딜러">고객/딜러</option>
+        <option value="운영">운영</option>
+        <option value="차량">차량</option>
+        <option value="식사">식사</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">메모 (선택)</label>
+      <input class="form-input" id="f-note" placeholder="추가 설명">
+    </div>
+    <button class="submit-btn" id="modal-submit">저장</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   DATA
+═══════════════════════════════════ */
+const CONTACTS=[
+  {id:"C001",ev:"미디어/딜러",co:"이든엔엘리스",role:"대행사_행사총괄",title:"실장",name:"곽승호",phone:"010-9281-9068",pri:1,vehicle:"295고7144"},
+  {id:"C002",ev:"미디어/딜러",co:"기아",role:"기아_행사총괄",title:"책임",name:"황제",phone:"010-9882-7009",pri:1,vehicle:"19노6392"},
+  {id:"C003",ev:"미디어/딜러",co:"기아",role:"기아_행사관리",title:"팀장",name:"김기순",phone:"010-9043-6173",pri:2,vehicle:"78아8255"},
+  {id:"C019",ev:"미디어/딜러",co:"기아",role:"통역_미디어관리",title:"책임",name:"채동",phone:"010-3309-4895",pri:2,vehicle:"18어4858"},
+  {id:"C004",ev:"미디어/딜러",co:"기아",role:"통역_미디어관리",title:"매니저",name:"도쿠나가 에미",phone:"010-5718-9839",pri:2,vehicle:""},
+  {id:"C005",ev:"미디어/딜러",co:"기아",role:"통역_딜러관리",title:"지점장",name:"사와다",phone:"81-70-8346-4418",pri:2,vehicle:"78아8255"},
+  {id:"C006",ev:"미디어/딜러",co:"기아",role:"현장_행사운영",title:"책임",name:"최석훈",phone:"010-9445-0094",pri:2,vehicle:"임8413"},
+  {id:"C007",ev:"미디어/딜러",co:"연구소",role:"시승차량_담당",title:"책임",name:"김철승",phone:"010-8625-5199",pri:3,vehicle:""},
+  {id:"C008",ev:"미디어/딜러",co:"화성용도차",role:"시승차량_담당",title:"책임",name:"김민수",phone:"010-7497-1569",pri:3,vehicle:""},
+  {id:"C009",ev:"미디어/딜러",co:"캠버",role:"시승차량_담당",title:"이사",name:"조영진",phone:"010-4189-5097",pri:3,vehicle:""},
+  {id:"C013",ev:"다이렉트카즈",co:"하모니렌터카",role:"이동_버스담당",title:"대표",name:"강태석",phone:"010-3199-3948",pri:3,vehicle:""},
+  {id:"C015",ev:"다이렉트카즈",co:"기아",role:"이동_버스담당",title:"기사",name:"버스기사",phone:"010-8181-9852",pri:3,vehicle:""},
+  {id:"C016",ev:"다이렉트카즈",co:"기아",role:"공장견학_담당",title:"책임",name:"오승영",phone:"010-3227-1426",pri:3,vehicle:""},
+  {id:"C017",ev:"다이렉트카즈",co:"양평해장국",role:"식사_담당",title:"대표",name:"해장국",phone:"031-351-8111",pri:3,vehicle:""},
+  {id:"C018",ev:"다이렉트카즈",co:"기아",role:"시승차량_담당",title:"책임",name:"윤상영",phone:"010-5628-3529",pri:3,vehicle:""}
+];
+
+const VEHICLES=[
+  {date:"6/24(수)",group:"미디어",time:"12:00~13:00",seg:"김포 → 용인",from:"김포국제공항",to:"능이향 용인양지본점",veh:"76자3787"},
+  {date:"6/24(수)",group:"미디어",time:"14:00~14:30",seg:"점심 → 비전스퀘어",from:"능이향 용인양지본점",to:"비전스퀘어",veh:"76자3787"},
+  {date:"6/24(수)",group:"미디어",time:"15:10~16:30",seg:"비전스퀘어 → 본사",from:"비전스퀘어",to:"양재 본사",veh:"76자3787"},
+  {date:"6/24(수)",group:"미디어",time:"17:50~19:00",seg:"본사 → 여의도",from:"양재 본사",to:"한강 유람선/여의도",veh:"76자3787"},
+  {date:"6/24(수)",group:"미디어",time:"20:30~21:20",seg:"여의도 → 호텔",from:"한강 유람선/여의도",to:"신라스테이 서초",veh:"76자3787"},
+  {date:"6/25(목)",group:"미디어",time:"07:00~08:30",seg:"호텔 → 화성",from:"신라스테이 서초",to:"Autoland 화성",veh:"76자3787"},
+  {date:"6/25(목)",group:"미디어",time:"09:30~10:00",seg:"화성 → PXC",from:"Autoland 화성",to:"PXC",veh:"76자3787"},
+  {date:"6/25(목)",group:"미디어",time:"11:30~12:00",seg:"PXC → 롤링힐스",from:"PXC",to:"롤링힐스",veh:"76자3787"},
+  {date:"6/25(목)",group:"미디어",time:"15:45~18:00",seg:"화성 → 서울",from:"남양연구소",to:"백마김씨네",veh:"76자3787"},
+  {date:"6/26(금)",group:"미디어",time:"10:40~11:00",seg:"그라운드 → 소선재",from:"언플러그드 그라운드",to:"소선재",veh:"76자3787"},
+  {date:"6/26(금)",group:"미디어",time:"11:50~13:00",seg:"소선재 → 경복궁",from:"소선재",to:"경복궁",veh:"76자3787"},
+  {date:"6/26(금)",group:"미디어",time:"15:30~16:00",seg:"경복궁 → 롯데몰",from:"경복궁",to:"롯데몰 김포점",veh:"76자3787"},
+  {date:"6/24(수)",group:"고객/딜러",time:"12:00~12:30",seg:"김포 → 점심",from:"김포국제공항",to:"경복궁삼계탕 마곡점",veh:"78아8255"},
+  {date:"6/24(수)",group:"고객/딜러",time:"13:20~14:00",seg:"점심 → 기아360",from:"경복궁삼계탕 마곡점",to:"기아360",veh:"78아8255"},
+  {date:"6/24(수)",group:"고객/딜러",time:"14:40~15:30",seg:"기아360 → 본사",from:"기아360",to:"양재 본사",veh:"78아8255"},
+  {date:"6/24(수)",group:"고객/딜러",time:"17:20~17:50",seg:"본사 → 갈비사랑",from:"양재 본사",to:"갈비사랑",veh:"78아8255"},
+  {date:"6/25(목)",group:"고객/딜러",time:"08:00~09:30",seg:"호텔 → EVO Plant",from:"신라스테이 서초",to:"Autoland 화성",veh:"78아8255"},
+  {date:"6/25(목)",group:"고객/딜러",time:"10:30~11:00",seg:"EVO Plant → PXC",from:"Autoland 화성",to:"PXC",veh:"78아8255"},
+  {date:"6/26(금)",group:"고객/딜러",time:"08:00~08:30",seg:"호텔 → 본사",from:"신라스테이 서초",to:"양재 본사",veh:"78아8255"},
+  {date:"6/26(금)",group:"고객/딜러",time:"10:00~10:50",seg:"본사 → 성수",from:"양재 본사",to:"언플러그드 그라운드",veh:"78아8255"},
+  {date:"6/26(금)",group:"고객/딜러",time:"15:00~15:30",seg:"경복궁 → 강서점",from:"경복궁",to:"강서 플래그십스토어",veh:"78아8255"},
+  {date:"6/26(금)",group:"고객/딜러",time:"16:00~16:20",seg:"강서점 → 롯데몰",from:"강서 플래그십스토어",to:"롯데몰 김포점",veh:"78아8255"}
+];
+
+const GUESTS76=["Shinichi Suzuki","Takashi Kaneko","Shinya Yamamoto","Akira Takahashi","Akiko Hashimoto","Keiko Imai","Koki Ozawa","Kazuo Shimizu","Satoshi Shiomi","Yohei Hashimoto","Kei Takeoka","Masamichi Ishii","Koji Ozawa","Yoshihiro Mori","Isamu Nakano","Miyu Kojima","Risa Fujii","Yuuki Kono"];
+const GUESTS78=["Naoto Ozawa","Ryo Takei","Reitaro Hayashi","Taiyo Miyata","Toshitsugu Shimoyamada","Satoshi Tsuchio","Yu Inoue","Kimihide Niwano","Yoichi Minagawa","Takahiro Misawa","Kohei Suzuki","Koken Sonan","Masato Taira","Chikako Iyoshi","Yujin Momota","Shin Ishihara","Atsunori Furuta","Yuki Tsukamoto","Kyohei Nakano","Ryosuke Morishita","Tomonori Sugimasa"];
+
+let TODOS=[
+  {id:1,title:"미디어 버스 76자3787 탑승 확인",day:"624",time:"11:30",owner:"채동",pri:"긴급",group:"미디어",done:false,note:"김포 도착 30분 전 대기 위치 확인"},
+  {id:2,title:"고객/딜러 버스 78아8255 탑승 확인",day:"624",time:"11:30",owner:"김기순",pri:"긴급",group:"고객/딜러",done:false,note:""},
+  {id:3,title:"능이향 점심 예약 인원 최종 확인",day:"624",time:"12:00",owner:"곽승호",pri:"중요",group:"미디어",done:true,note:"18명 예약 완료"},
+  {id:4,title:"경복궁삼계탕 예약 확인",day:"624",time:"12:00",owner:"곽승호",pri:"중요",group:"고객/딜러",done:true,note:"21명"},
+  {id:5,title:"비전스퀘어 입장 명단 보안 등록",day:"624",time:"13:30",owner:"최석훈",pri:"중요",group:"미디어",done:false,note:""},
+  {id:6,title:"기아360 방문 프로그램 확인",day:"624",time:"13:00",owner:"황제",pri:"일반",group:"고객/딜러",done:true,note:""},
+  {id:7,title:"한강 유람선 승선 인원 확인",day:"624",time:"17:30",owner:"채동",pri:"중요",group:"미디어",done:false,note:""},
+  {id:8,title:"신라스테이 서초 체크인 준비",day:"624",time:"20:00",owner:"곽승호",pri:"일반",group:"전체",done:false,note:""},
+  {id:9,title:"76자3787 기사 핸드폰번호 확인",day:"624",time:"08:00",owner:"곽승호",pri:"긴급",group:"차량",done:false,note:"현재 미입력"},
+  {id:10,title:"78아8255 기사 핸드폰번호 확인",day:"624",time:"08:00",owner:"곽승호",pri:"긴급",group:"차량",done:false,note:"현재 미입력"},
+  {id:11,title:"Autoland 화성 출입 사전 승인",day:"625",time:"07:00",owner:"최석훈",pri:"긴급",group:"전체",done:true,note:""},
+  {id:12,title:"PXC 방문 일정 담당자 확인",day:"625",time:"09:00",owner:"윤상영",pri:"중요",group:"전체",done:true,note:""},
+  {id:13,title:"남양연구소 보안 출입 명단 제출",day:"625",time:"08:00",owner:"최석훈",pri:"긴급",group:"전체",done:false,note:""},
+  {id:14,title:"롤링힐스 점심 예약 인원 확인",day:"625",time:"11:00",owner:"곽승호",pri:"중요",group:"전체",done:true,note:""},
+  {id:15,title:"시승차량 준비 상태 최종 점검",day:"625",time:"10:00",owner:"김철승",pri:"긴급",group:"차량",done:false,note:"EV9/EV3 포함"},
+  {id:16,title:"백마김씨네 저녁 예약 확인",day:"625",time:"15:00",owner:"곽승호",pri:"일반",group:"미디어",done:true,note:""},
+  {id:17,title:"언플러그드 그라운드 프로그램 확인",day:"626",time:"09:00",owner:"최석훈",pri:"중요",group:"전체",done:false,note:""},
+  {id:18,title:"경복궁 한복 체험 예약 확인",day:"626",time:"10:00",owner:"채동",pri:"일반",group:"전체",done:true,note:""},
+  {id:19,title:"강서 플래그십스토어 방문 준비",day:"626",time:"14:00",owner:"황제",pri:"일반",group:"고객/딜러",done:false,note:""},
+  {id:20,title:"롯데몰 귀국 전 자유시간 안내",day:"626",time:"15:30",owner:"전체",pri:"일반",group:"전체",done:false,note:""}
+];
+let nextId=21;
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+let MODE="admin";
+let selDayTab="all";
+let selTimeSlot="전체";
+
+/* ═══════════════════════════════════
+   UTILS
+═══════════════════════════════════ */
+const AV_COLORS={
+  "곽승호":"background:var(--blue-bg);color:var(--blue-text)",
+  "황제":"background:var(--green-bg);color:var(--green-text)",
+  "김기순":"background:var(--purple-bg);color:var(--purple)",
+  "채동":"background:var(--teal-bg);color:var(--teal)",
+  "도쿠나가":"background:var(--amber-bg);color:var(--amber)",
+  "사와다":"background:var(--green-bg);color:var(--green-text)",
+  "최석훈":"background:var(--blue-bg);color:var(--blue-text)",
+  "김철승":"background:var(--purple-bg);color:var(--purple)",
+  "윤상영":"background:var(--teal-bg);color:var(--teal)",
+  "전체":"background:var(--line);color:var(--muted)"
+};
+const PRI_PILL={긴급:"pill-red",중요:"pill-amber",일반:"pill-gray"};
+const PRI_DOT={긴급:"sd-r",중요:"sd-a",일반:"sd-x"};
+const DAY_LABEL={624:"6/24 (수)",625:"6/25 (목)",626:"6/26 (금)"};
+
+function avStyle(name){return AV_COLORS[name]||"background:var(--line);color:var(--muted)"}
+function ini(name){return(name||"?").slice(0,1)}
+
+function todoHTML(t){
+  const avS=avStyle(t.owner);
+  return`<div class="todo-item${t.done?" done":""}" data-id="${t.id}">
+    <div class="todo-head">
+      <div class="chk${t.done?" checked":""}" data-id="${t.id}" role="checkbox" aria-checked="${t.done}" tabindex="0"></div>
+      <div class="todo-content">
+        <div class="todo-title">${t.title}</div>
+        <div class="todo-meta">
+          <span class="time-block"><i class="ti ti-clock"></i>${t.time} · ${DAY_LABEL[t.day]||t.day}</span>
+          <span class="pill ${PRI_PILL[t.pri]||"pill-gray"}">${t.pri}</span>
+          <span class="pill pill-gray">${t.group}</span>
+          ${t.owner?`<span class="owner-tag"><span class="av" style="${avS}">${ini(t.owner)}</span>${t.owner}</span>`:""}
+        </div>
+        ${t.note?`<div class="todo-note">${t.note}</div>`:""}
+      </div>
+      ${MODE==="admin"?`<div class="todo-actions">
+        <button class="icon-btn edit-btn" data-id="${t.id}" aria-label="수정"><i class="ti ti-pencil"></i></button>
+        <button class="icon-btn del del-btn" data-id="${t.id}" aria-label="삭제"><i class="ti ti-trash"></i></button>
+      </div>`:""}
+    </div>
+  </div>`
+}
+
+function bindChecks(el){
+  el.querySelectorAll(".chk").forEach(b=>{
+    const fn=()=>{
+      const t=TODOS.find(x=>x.id===Number(b.dataset.id));
+      if(!t)return;
+      // 체크 해제 항상 허용 (관리자/담당자 모두)
+      t.done=!t.done;
+      renderAll();
+    };
+    b.addEventListener("click",fn);
+    b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}});
+  });
+}
+function bindAdmin(el){
+  if(MODE!=="admin")return;
+  el.querySelectorAll(".edit-btn").forEach(b=>b.addEventListener("click",()=>openModal(Number(b.dataset.id))));
+  el.querySelectorAll(".del-btn").forEach(b=>b.addEventListener("click",()=>{
+    if(confirm("이 할 일을 삭제하시겠습니까?")){TODOS=TODOS.filter(t=>t.id!==Number(b.dataset.id));renderAll()}
+  }));
+}
+
+/* ═══════════════════════════════════
+   RENDER TODO
+═══════════════════════════════════ */
+function renderTodo(){
+  const total=TODOS.length, done=TODOS.filter(t=>t.done).length;
+  const urgent=TODOS.filter(t=>t.pri==="긴급"&&!t.done).length;
+  const pct=Math.round(done/total*100)||0;
+
+  document.getElementById("stat-row").innerHTML=`
+    <div class="stat"><div class="stat-num">${done}/${total}</div><div class="stat-label">완료</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--red)">${urgent}</div><div class="stat-label">긴급미완</div></div>
+    <div class="stat"><div class="stat-num">${pct}%</div><div class="stat-label">진행률</div></div>`;
+  document.getElementById("todo-prog").style.width=pct+"%";
+  const ab=document.getElementById("todo-alert");
+  ab.style.display=urgent>0?"block":"none";
+
+  let rows=TODOS;
+  if(selDayTab==="issue") rows=rows.filter(t=>!t.done&&t.pri==="긴급");
+  else if(selDayTab!=="all") rows=rows.filter(t=>t.day===selDayTab);
+
+  const slots=[...new Set(rows.map(t=>t.time))].sort();
+  const slotEl=document.getElementById("todo-slots");
+  slotEl.innerHTML=["전체",...slots].map(s=>`<button class="tslot${selTimeSlot===s?" on":""}" data-slot="${s}">${s}</button>`).join("");
+  slotEl.querySelectorAll(".tslot").forEach(b=>b.addEventListener("click",()=>{selTimeSlot=b.dataset.slot;renderTodo()}));
+
+  if(selTimeSlot!=="전체"&&selDayTab!=="issue") rows=rows.filter(t=>t.time===selTimeSlot);
+  rows=rows.sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time));
+
+  const label=selDayTab==="issue"?"긴급 미완료":selDayTab==="all"?"전체 할 일":DAY_LABEL[selDayTab]+" 할 일";
+  document.getElementById("todo-section-label").innerHTML=`<i class="ti ti-list-check"></i> ${label} <span class="pill pill-gray" style="font-size:11px">${rows.length}</span>`;
+  document.getElementById("add-todo-btn").style.display=MODE==="admin"?"flex":"none";
+
+  const el=document.getElementById("todo-list");
+  if(!rows.length){el.innerHTML=`<div class="empty"><i class="ti ti-circle-check"></i>해당 조건의 할 일이 없습니다.</div>`;return}
+  el.innerHTML=rows.map(t=>todoHTML(t)).join("");
+  bindChecks(el);bindAdmin(el);
+}
+
+/* ═══════════════════════════════════
+   RENDER HOME
+═══════════════════════════════════ */
+function renderHome(){
+  const total=TODOS.length, done=TODOS.filter(t=>t.done).length;
+  const urgent=TODOS.filter(t=>t.pri==="긴급"&&!t.done).length;
+  document.getElementById("kpi-done").textContent=done+"/"+total;
+  document.getElementById("kpi-urgent").textContent=urgent;
+  document.getElementById("home-prog").style.width=Math.round(done/total*100)+"%";
+  document.getElementById("home-alert").style.display=urgent>0?"block":"none";
+
+  const today624=TODOS.filter(t=>t.day==="624").sort((a,b)=>a.time.localeCompare(b.time));
+  const el=document.getElementById("home-today");
+  el.innerHTML=today624.slice(0,6).map(t=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--line)">
+      <span class="sdot ${t.done?"sd-g":t.pri==="긴급"?"sd-r":"sd-a"}"></span>
+      <span style="font-size:13px;flex:1;${t.done?"text-decoration:line-through;color:var(--muted)":""}">${t.title}</span>
+      <span style="font-size:11px;color:var(--muted)">${t.time}</span>
+    </div>`).join("")+(today624.length>6?`<div style="font-size:11px;color:var(--muted);padding-top:7px;border-top:1px solid var(--line)">+ ${today624.length-6}개 더</div>`:"")
+}
+
+/* ═══════════════════════════════════
+   RENDER SCHEDULE
+═══════════════════════════════════ */
+function renderSchedule(q=""){
+  const rows=VEHICLES.filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
+  const groups={};
+  rows.forEach(r=>{const k=r.date+" · "+r.group;(groups[k]||=[]).push(r)});
+  document.getElementById("sch-list").innerHTML=Object.entries(groups).map(([k,arr])=>`
+    <div class="card">
+      <div class="card-title">${k} <span class="pill ${arr[0].group==="미디어"?"pill-blue":"pill-green"}">${arr[0].veh}</span></div>
+      <div class="tl">${arr.map(r=>`
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">${r.time}</div>
+          <div class="tl-title">${r.seg}</div>
+          <div class="tl-meta">${r.from} → ${r.to}</div>
+        </div>`).join("")}
+      </div>
+    </div>`).join("")||`<div class="empty"><i class="ti ti-search"></i>검색 결과가 없습니다.</div>`
+}
+
+/* ═══════════════════════════════════
+   RENDER CONTACTS
+═══════════════════════════════════ */
+function renderContacts(q=""){
+  const rows=CONTACTS.filter(c=>(c.name+c.role+c.co+c.ev).toLowerCase().includes(q.toLowerCase()));
+  const AVC=["background:var(--blue-bg);color:var(--blue-text)","background:var(--green-bg);color:var(--green-text)","background:var(--purple-bg);color:var(--purple)","background:var(--teal-bg);color:var(--teal)"];
+  document.getElementById("ct-list").innerHTML=rows.map((c,i)=>`
+    <div class="contact-card">
+      <div class="avatar" style="${AVC[i%4]}">${c.name.slice(0,2)}</div>
+      <div class="contact-info">
+        <div class="contact-name">${c.name} <span style="font-weight:400;color:var(--muted);font-size:12px">${c.title}</span></div>
+        <div class="contact-role">${c.role} · ${c.co}</div>
+      </div>
+      <a class="contact-phone" href="tel:${c.phone}">${c.phone}</a>
+    </div>`).join("")||`<div class="empty"><i class="ti ti-search"></i>검색 결과가 없습니다.</div>`
+}
+
+/* ═══════════════════════════════════
+   RENDER VEHICLES
+═══════════════════════════════════ */
+function renderVehicles(){
+  document.getElementById("pax76").innerHTML=GUESTS76.map(n=>`<span class="pax">${n.split(" ")[0]}</span>`).join("");
+  document.getElementById("pax78").innerHTML=GUESTS78.map(n=>`<span class="pax">${n.split(" ")[0]}</span>`).join("");
+}
+
+/* ═══════════════════════════════════
+   RENDER ALL
+═══════════════════════════════════ */
+function renderAll(){renderHome();renderTodo();renderSchedule();renderContacts();renderVehicles()}
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+function openModal(editId=null){
+  const m=document.getElementById("modal-overlay");
+  if(editId){
+    const t=TODOS.find(x=>x.id===editId);if(!t)return;
+    document.getElementById("modal-title-text").textContent="할 일 수정";
+    document.getElementById("edit-id").value=t.id;
+    document.getElementById("f-title").value=t.title;
+    document.getElementById("f-day").value=t.day;
+    document.getElementById("f-time").value=t.time;
+    document.getElementById("f-owner").value=t.owner||"";
+    document.getElementById("f-pri").value=t.pri;
+    document.getElementById("f-group").value=t.group;
+    document.getElementById("f-note").value=t.note||""
+  } else {
+    document.getElementById("modal-title-text").textContent="할 일 추가";
+    document.getElementById("edit-id").value="";
+    document.getElementById("f-title").value="";
+    document.getElementById("f-day").value="624";
+    document.getElementById("f-time").value="";
+    document.getElementById("f-owner").value="";
+    document.getElementById("f-pri").value="일반";
+    document.getElementById("f-group").value="전체";
+    document.getElementById("f-note").value=""
+  }
+  m.classList.add("open")
+}
+document.getElementById("modal-close").addEventListener("click",()=>document.getElementById("modal-overlay").classList.remove("open"));
+document.getElementById("modal-overlay").addEventListener("click",e=>{if(e.target===document.getElementById("modal-overlay"))document.getElementById("modal-overlay").classList.remove("open")});
+document.getElementById("modal-submit").addEventListener("click",()=>{
+  const title=document.getElementById("f-title").value.trim();
+  if(!title){alert("업무 내용을 입력해 주세요.");return}
+  const eid=document.getElementById("edit-id").value;
+  const data={title,day:document.getElementById("f-day").value,time:document.getElementById("f-time").value||"00:00",owner:document.getElementById("f-owner").value,pri:document.getElementById("f-pri").value,group:document.getElementById("f-group").value,note:document.getElementById("f-note").value};
+  if(eid){const idx=TODOS.findIndex(t=>t.id===Number(eid));if(idx>-1)TODOS[idx]={...TODOS[idx],...data}}
+  else{TODOS.push({id:nextId++,done:false,...data})}
+  document.getElementById("modal-overlay").classList.remove("open");
+  renderAll()
+});
+document.getElementById("add-todo-btn").addEventListener("click",()=>openModal());
+
+/* ═══════════════════════════════════
+   TAB NAVIGATION
+═══════════════════════════════════ */
+function setPage(pg){
+  document.querySelectorAll(".tab,.nav").forEach(x=>{x.classList.toggle("on",x.dataset.pg===pg)});
+  document.querySelectorAll(".pg").forEach(x=>{x.classList.toggle("on",x.id==="pg-"+pg)})
+}
+document.querySelectorAll(".tab,.nav").forEach(t=>t.addEventListener("click",()=>setPage(t.dataset.pg)));
+
+/* ═══════════════════════════════════
+   MODE TOGGLE
+═══════════════════════════════════ */
+document.querySelectorAll(".mtab").forEach(t=>t.addEventListener("click",()=>{
+  MODE=t.dataset.mode;
+  document.querySelectorAll(".mtab").forEach(x=>x.classList.toggle("on",x.dataset.mode===MODE));
+  renderAll()
+}));
+
+/* ═══════════════════════════════════
+   DAY TABS (TODO)
+═══════════════════════════════════ */
+document.querySelectorAll("[data-daytab]").forEach(b=>b.addEventListener("click",()=>{
+  selDayTab=b.dataset.daytab;
+  selTimeSlot="전체";
+  document.querySelectorAll("[data-daytab]").forEach(x=>x.classList.toggle("on",x.dataset.daytab===selDayTab));
+  renderTodo()
+}));
+
+/* ═══════════════════════════════════
+   SEARCH
+═══════════════════════════════════ */
+document.getElementById("sch-search").addEventListener("input",e=>renderSchedule(e.target.value));
+document.getElementById("ct-search").addEventListener("input",e=>renderContacts(e.target.value));
+
+/* ═══════════════════════════════════
+   SITUATION CARDS → CHAT
+═══════════════════════════════════ */
+document.querySelectorAll(".sit-card").forEach(c=>c.addEventListener("click",()=>{
+  setPage("chat");
+  addMsg(c.dataset.q,"msg-me");
+  setTimeout(()=>addMsg(buildAnswer(c.dataset.q),"msg-bot"),120)
+}));
+
+/* ═══════════════════════════════════
+   CHATBOT
+═══════════════════════════════════ */
+function buildAnswer(q){
+  const qq=q.toLowerCase();
+  if(qq.includes("총괄")||qq.includes("연락처")){
+    return`운영 총괄 연락처입니다. 긴급 상황은 핸드폰 우선으로 연락하세요.\n\n• 기아 총괄: 황제 책임 / 010-9882-7009\n• 대행사 총괄: 곽승호 실장 / 010-9281-9068\n\n연락 순서:\n1) 현장 담당자 상황 확인\n2) 기아 총괄 황제 책임 공유\n3) 대행사 이슈는 곽승호 실장 병행 공유`
+  }
+  if(qq.includes("미디어")&&(qq.includes("차량")||qq.includes("이동"))){
+    return`미디어 고객 이동 차량은 76자3787호차입니다.\n\n• 그룹: 미디어 고객 (JCOTY + 유튜버)\n• 이동: 마스터 일정표 전 구간\n• 지연 시: 차량 위치/ETA 확인 → 총괄 공유\n\n⚠ 기사 핸드폰번호 미입력 상태`
+  }
+  if((qq.includes("고객")||qq.includes("딜러"))&&(qq.includes("차량")||qq.includes("이동"))){
+    return`고객/딜러 이동 차량은 78아8255호차입니다.\n\n• 그룹: 고객/딜러\n• 이동: 마스터 일정표 전 구간\n• 지연 시: 차량 위치/ETA 확인 → 총괄 공유\n\n⚠ 기사 핸드폰번호 미입력 상태`
+  }
+  if(qq.includes("연착")||qq.includes("비행")||qq.includes("항공")){
+    return`항공편 지연 상황 대응입니다.\n\n확인 사항:\n• 항공편명, 변경 도착 예정시간\n• 탑승 인원\n• 차량/식사/일정 영향\n\n연락 순서:\n1) 황제 책임 / 010-9882-7009\n2) 곽승호 실장 / 010-9281-9068\n3) 강태석 대표 / 010-3199-3948\n\n⚠ 항공편 데이터 미입력으로 ETA 자동 계산 불가`
+  }
+  if(qq.includes("불참")||qq.includes("참석하지")){
+    return`고객 불참 상황 대응입니다.\n\n확인 사항:\n• 불참자 성명/소속\n• 최종 참석 인원\n\n처리:\n• 차량 명단 수정\n• 식사 인원 변경\n• 보안/출입 명단 수정\n\n연락:\n1) 황제 책임 / 010-9882-7009\n2) 곽승호 실장 / 010-9281-9068\n\n⚠ 고객 측 대표 연락처 미입력`
+  }
+  if(qq.includes("차량")&&(qq.includes("늦")||qq.includes("지연")||qq.includes("않았"))){
+    return`차량 지연 상황 대응입니다.\n\n확인: 차량번호 / 현재 위치 / ETA\n\n대응:\n1) 기사/차량 담당자에게 위치 확인\n2) 10분↑ 지연 시 총괄 보고\n3) 고객 대기 장소 확보\n\n차량:\n• 미디어: 76자3787\n• 고객/딜러: 78아8255\n\n⚠ 버스 기사 핸드폰 미입력`
+  }
+  if(qq.includes("시승차")){
+    return`시승차 문제 대응입니다.\n\n연락:\n1) 김철승 책임 / 010-8625-5199\n2) 김민수 책임 / 010-7497-1569\n3) 최석훈 책임 / 010-9445-0094`
+  }
+  if(qq.includes("할 일")||qq.includes("미완료")||qq.includes("남은")){
+    const left=TODOS.filter(t=>!t.done);
+    const urgent=left.filter(t=>t.pri==="긴급");
+    return`현재 미완료 할 일: ${left.length}건\n긴급 미완료: ${urgent.length}건\n\n긴급 항목:\n${urgent.slice(0,5).map(t=>`• [${t.day}/${t.time}] ${t.title}`).join("\n")||"없음"}`
+  }
+  const guest=[...GUESTS76.map(n=>({n,v:"76자3787"})),...GUESTS78.map(n=>({n,v:"78아8255"}))].find(g=>qq.includes(g.n.toLowerCase().split(" ")[0]));
+  if(guest) return`${guest.n}님의 이동편:\n\n• 차량: ${guest.v}\n• 구분: ${GUESTS76.some(n=>n===guest.n)?"미디어":"고객/딜러"}\n\n⚠ 항공편 데이터 미입력`
+  const ct=CONTACTS.find(c=>qq.includes(c.name));
+  if(ct) return`${ct.name} ${ct.title}:\n\n• 회사: ${ct.co}\n• 역할: ${ct.role}\n• 핸드폰: ${ct.phone}\n• 연락 원칙: 핸드폰 우선`
+  return`데이터에서 매칭되지 않았습니다.\n\n질문 예시:\n• 총괄 담당자 연락처\n• 미디어/고객 차량\n• 항공편 연착 / 고객 불참 / 차량 지연\n• 할 일 현황\n• 이름으로 이동편 검색`
+}
+
+function addMsg(text,cls){
+  const d=document.createElement("div");
+  d.className="msg "+cls;
+  d.textContent=text;
+  const box=document.getElementById("chatbox");
+  box.appendChild(d);
+  box.scrollTop=9999
+}
+
+const QUICKS=[{l:"미디어 차량",q:"미디어 고객 차량 알려줘"},{l:"고객/딜러 차량",q:"고객 딜러 차량"},{l:"항공편 연착",q:"항공편 연착됐어"},{l:"고객 불참",q:"고객 불참한다고 해"},{l:"차량 지연",q:"차량 지연됐어"},{l:"할 일 현황",q:"미완료 할 일 알려줘"},{l:"총괄 연락처",q:"총괄 연락처"}];
+document.getElementById("qrow").innerHTML=QUICKS.map(q=>`<button class="qbtn" data-q="${q.q}">${q.l}</button>`).join("");
+document.querySelectorAll(".qbtn").forEach(b=>b.addEventListener("click",()=>{addMsg(b.dataset.q,"msg-me");setTimeout(()=>addMsg(buildAnswer(b.dataset.q),"msg-bot"),120)}));
+document.getElementById("send-btn").addEventListener("click",()=>{
+  const v=document.getElementById("chat-in").value.trim();if(!v)return;
+  addMsg(v,"msg-me");document.getElementById("chat-in").value="";
+  setTimeout(()=>addMsg(buildAnswer(v),"msg-bot"),120)
+});
+document.getElementById("chat-in").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("send-btn").click()});
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+addMsg("안녕하세요. 행사 운영 챗봇입니다.\n\n미디어 버스: 76자3787 / 고객·딜러 버스: 78아8255\n연락 원칙: 핸드폰 우선\n\n위 버튼을 눌러 빠르게 확인하거나 직접 질문하세요.","msg-bot");
+renderAll();
+</script>
+</body>
+</html>
