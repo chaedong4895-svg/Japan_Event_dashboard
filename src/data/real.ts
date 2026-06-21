@@ -243,3 +243,104 @@ export const INITIAL_TODOS: TodoItem[] = [
   {id:136,title:"문화체험 섭외 완료 여부 확인",day:"626",time:"00:00",owner:"황제",pri:"중요",group:"공통",done:false,note:"마감일/시각 사용자 업데이트 반영"},
   {id:137,title:"강서 플래그십스토어 지점장님께 리마인드 메일",day:"626",time:"00:00",owner:"황제",pri:"일반",group:"공통",done:false,note:"마감일/시각 사용자 업데이트 반영"},
 ];
+
+// ─── Full Program Schedule ────────────────────────────────────────────────────
+export type ScheduleItem = {
+  day: string;
+  time: string;
+  group: string;
+  program: string;
+  location: string;
+  type: "이동" | "식사" | "행사" | "시승" | "견학" | "미팅" | "숙박";
+};
+
+export const SCHEDULE_ITEMS: ScheduleItem[] = [
+  // ── 6/22 다이렉트카즈 사원여행 1일차 ──────────────────────────────────────
+  {day:"622",time:"12:00",group:"다이렉트카즈",program:"픽업버스 미팅",location:"김포국제공항",type:"이동"},
+  {day:"622",time:"12:30",group:"다이렉트카즈",program:"김포 → 동대문 호텔 이동",location:"동대문 호텔(트레블로지)",type:"이동"},
+  // ── 6/23 다이렉트카즈 사원여행 2일차 ──────────────────────────────────────
+  {day:"623",time:"08:00",group:"다이렉트카즈",program:"기아버스 미팅",location:"기아 본사",type:"미팅"},
+  {day:"623",time:"08:40",group:"다이렉트카즈",program:"버스 탑승",location:"동대문 호텔(트레블로지)",type:"이동"},
+  {day:"623",time:"09:00",group:"다이렉트카즈",program:"동대문 호텔 → PXC 이동",location:"PXC",type:"이동"},
+  {day:"623",time:"10:30",group:"다이렉트카즈",program:"PXC 견학",location:"PXC",type:"견학"},
+  {day:"623",time:"11:40",group:"다이렉트카즈",program:"점심 식사",location:"양평해장국 화성우정점",type:"식사"},
+  {day:"623",time:"12:30",group:"다이렉트카즈",program:"EVO EAST 견학",location:"화성오토랜드 EVO EAST",type:"견학"},
+  {day:"623",time:"13:30",group:"다이렉트카즈",program:"EVO EAST → 동대문 호텔 이동",location:"동대문 호텔(트레블로지)",type:"이동"},
+  {day:"623",time:"15:10",group:"다이렉트카즈",program:"버스 하차 / 자유시간",location:"동대문 호텔(트레블로지)",type:"행사"},
+  // ── 6/24 다이렉트카즈 사원여행 3일차 ──────────────────────────────────────
+  {day:"624",time:"09:50",group:"다이렉트카즈",program:"버스 탑승 출발",location:"동대문 호텔(트레블로지)",type:"이동"},
+  // ── 6/24 공통 (미디어 + 고객/딜러) ────────────────────────────────────────
+  {day:"624",time:"12:00",group:"공통",program:"입국 마중",location:"김포국제공항",type:"행사"},
+  {day:"624",time:"14:00",group:"공통",program:"하타다 본부장 미팅",location:"기아 본사 지하 1층",type:"미팅"},
+  // ── 6/24 고객/딜러 ─────────────────────────────────────────────────────────
+  {day:"624",time:"12:30",group:"고객/딜러",program:"점심 식사",location:"경복궁 삼계탕 마곡점",type:"식사"},
+  {day:"624",time:"13:20",group:"고객/딜러",program:"점심 → 기아360 이동",location:"기아360",type:"이동"},
+  {day:"624",time:"14:00",group:"고객/딜러",program:"기아360 도슨트 투어",location:"기아360",type:"견학"},
+  {day:"624",time:"14:40",group:"고객/딜러",program:"기아360 → 기아 본사 이동",location:"기아 본사",type:"이동"},
+  {day:"624",time:"15:30",group:"고객/딜러",program:"컨퍼런스",location:"본사 3층 세미나룸",type:"행사"},
+  {day:"624",time:"16:10",group:"고객/딜러",program:"본사 투어 & 휴식",location:"본사 로비",type:"견학"},
+  {day:"624",time:"17:20",group:"고객/딜러",program:"본사 → 갈비사랑 이동",location:"갈비사랑",type:"이동"},
+  {day:"624",time:"17:50",group:"고객/딜러",program:"만찬",location:"갈비사랑",type:"식사"},
+  {day:"624",time:"20:00",group:"고객/딜러",program:"숙소 체크인",location:"신라스테이 서초",type:"숙박"},
+  // ── 6/24 미디어 ────────────────────────────────────────────────────────────
+  {day:"624",time:"12:00",group:"미디어",program:"공항 픽업",location:"김포국제공항",type:"이동"},
+  {day:"624",time:"12:00",group:"미디어",program:"김포 → 용인 이동",location:"용인",type:"이동"},
+  {day:"624",time:"13:00",group:"미디어",program:"점심 식사",location:"능이향 용인 양지본점",type:"식사"},
+  {day:"624",time:"14:00",group:"미디어",program:"용인 → 비전스퀘어 이동",location:"비전스퀘어",type:"이동"},
+  {day:"624",time:"14:30",group:"미디어",program:"비전스퀘어 도슨트 투어",location:"비전스퀘어",type:"견학"},
+  {day:"624",time:"15:10",group:"미디어",program:"비전스퀘어 → 기아 본사 이동",location:"기아 본사",type:"이동"},
+  {day:"624",time:"16:30",group:"미디어",program:"컨퍼런스",location:"본사 그랜드홀",type:"행사"},
+  {day:"624",time:"17:20",group:"미디어",program:"본사 투어",location:"본사 로비",type:"견학"},
+  {day:"624",time:"17:50",group:"미디어",program:"본사 → 여의도 이동",location:"한강 여의도",type:"이동"},
+  {day:"624",time:"19:00",group:"미디어",program:"캐주얼 디너",location:"한강유람선(여의도)",type:"식사"},
+  {day:"624",time:"20:30",group:"미디어",program:"여의도 → 신라스테이 이동",location:"신라스테이 서초",type:"이동"},
+  {day:"624",time:"21:20",group:"미디어",program:"숙소 체크인",location:"신라스테이 서초",type:"숙박"},
+  // ── 6/25 미디어 ────────────────────────────────────────────────────────────
+  {day:"625",time:"07:00",group:"미디어",program:"호텔 출발 / 화성 이동",location:"신라스테이 서초",type:"이동"},
+  {day:"625",time:"08:30",group:"미디어",program:"EVO Plant 도슨트 투어",location:"Autoland 화성",type:"견학"},
+  {day:"625",time:"09:30",group:"미디어",program:"화성 → PXC 이동",location:"PXC",type:"이동"},
+  {day:"625",time:"10:00",group:"미디어",program:"PXC 투어 / PV5 시승",location:"PXC",type:"시승"},
+  {day:"625",time:"11:30",group:"미디어",program:"PXC → 롤링힐스 이동",location:"롤링힐스",type:"이동"},
+  {day:"625",time:"12:00",group:"미디어",program:"점심 식사",location:"롤링힐스",type:"식사"},
+  {day:"625",time:"13:30",group:"미디어",program:"고속주행",location:"연구소 주행시험장",type:"시승"},
+  {day:"625",time:"14:30",group:"미디어",program:"열에너지시험 관람",location:"연구소 열에너지시험동",type:"견학"},
+  {day:"625",time:"15:15",group:"미디어",program:"풍동 관람",location:"연구소 공력개발동",type:"견학"},
+  {day:"625",time:"15:45",group:"미디어",program:"화성 → 서울 이동",location:"서울",type:"이동"},
+  {day:"625",time:"18:00",group:"미디어",program:"만찬",location:"삼원가든",type:"식사"},
+  {day:"625",time:"20:30",group:"미디어",program:"숙소 도착",location:"신라스테이 서초",type:"숙박"},
+  {day:"625",time:"21:00",group:"미디어",program:"차박 (인플루언서)",location:"여주 수담재",type:"숙박"},
+  // ── 6/25 고객/딜러 ─────────────────────────────────────────────────────────
+  {day:"625",time:"08:00",group:"고객/딜러",program:"호텔 출발 / EVO Plant 이동",location:"신라스테이 서초",type:"이동"},
+  {day:"625",time:"09:30",group:"고객/딜러",program:"EVO Plant 도슨트 투어",location:"Autoland 화성",type:"견학"},
+  {day:"625",time:"10:30",group:"고객/딜러",program:"EVO Plant → PXC 이동",location:"PXC",type:"이동"},
+  {day:"625",time:"11:00",group:"고객/딜러",program:"PXC 투어 / PV5 시승",location:"PXC",type:"시승"},
+  {day:"625",time:"12:30",group:"고객/딜러",program:"PXC → 롤링힐스 이동",location:"롤링힐스",type:"이동"},
+  {day:"625",time:"13:00",group:"고객/딜러",program:"점심 식사",location:"롤링힐스",type:"식사"},
+  {day:"625",time:"14:30",group:"고객/딜러",program:"열에너지시험 관람",location:"연구소 열에너지시험동",type:"견학"},
+  {day:"625",time:"15:15",group:"고객/딜러",program:"풍동 관람",location:"연구소 공력개발동",type:"견학"},
+  {day:"625",time:"16:00",group:"고객/딜러",program:"화성 → 서울 이동",location:"서울",type:"이동"},
+  {day:"625",time:"18:00",group:"고객/딜러",program:"캐주얼 디너",location:"교촌필방",type:"식사"},
+  {day:"625",time:"20:00",group:"고객/딜러",program:"숙소 도착",location:"신라스테이 서초",type:"숙박"},
+  // ── 6/26 미디어 ────────────────────────────────────────────────────────────
+  {day:"626",time:"09:30",group:"미디어",program:"호텔 출발",location:"신라스테이 서초",type:"이동"},
+  {day:"626",time:"10:00",group:"미디어",program:"EV 전시 관람",location:"언플러그드 그라운드",type:"견학"},
+  {day:"626",time:"10:40",group:"미디어",program:"그라운드 → 소선재 이동",location:"소선재",type:"이동"},
+  {day:"626",time:"11:00",group:"미디어",program:"점심 식사",location:"소선재",type:"식사"},
+  {day:"626",time:"11:50",group:"미디어",program:"소선재 → 경복궁 이동",location:"경복궁",type:"이동"},
+  {day:"626",time:"13:00",group:"미디어",program:"경복궁 + 문화체험",location:"경복궁(종로)",type:"행사"},
+  {day:"626",time:"15:30",group:"미디어",program:"경복궁 → 롯데몰 이동",location:"롯데몰 김포점",type:"이동"},
+  {day:"626",time:"16:00",group:"미디어",program:"롯데몰 도착",location:"롯데몰 김포점",type:"행사"},
+  // ── 6/26 고객/딜러 ─────────────────────────────────────────────────────────
+  {day:"626",time:"08:00",group:"고객/딜러",program:"호텔 출발",location:"신라스테이 서초",type:"이동"},
+  {day:"626",time:"08:00",group:"고객/딜러",program:"호텔 → 기아 본사 이동",location:"기아 본사",type:"이동"},
+  {day:"626",time:"08:30",group:"고객/딜러",program:"비즈니스 미팅",location:"본사 2층 C존",type:"미팅"},
+  {day:"626",time:"10:00",group:"고객/딜러",program:"본사 → 성수 이동",location:"언플러그드 그라운드",type:"이동"},
+  {day:"626",time:"10:50",group:"고객/딜러",program:"EV 전시 관람",location:"언플러그드 그라운드",type:"견학"},
+  {day:"626",time:"11:50",group:"고객/딜러",program:"점심 식사",location:"미정",type:"식사"},
+  {day:"626",time:"13:00",group:"고객/딜러",program:"성수 → 경복궁 이동",location:"경복궁",type:"이동"},
+  {day:"626",time:"13:30",group:"고객/딜러",program:"경복궁",location:"경복궁(종로)",type:"행사"},
+  {day:"626",time:"15:00",group:"고객/딜러",program:"경복궁 → 강서점 이동",location:"강서 플래그십스토어",type:"이동"},
+  {day:"626",time:"15:30",group:"고객/딜러",program:"판매점 견학",location:"강서 플래그십스토어",type:"견학"},
+  {day:"626",time:"16:00",group:"고객/딜러",program:"강서점 → 롯데몰 이동",location:"롯데몰 김포점",type:"이동"},
+  {day:"626",time:"16:20",group:"고객/딜러",program:"롯데몰 도착",location:"롯데몰 김포점",type:"행사"},
+];
